@@ -1,0 +1,119 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+define('ERP_ROOT', __DIR__);
+
+spl_autoload_register(static function (string $class): void {
+    $prefixes = [
+        'App\\'            => ERP_ROOT . '/app/',
+        'Database\\Seeds\\' => ERP_ROOT . '/database/seeds/',
+    ];
+    foreach ($prefixes as $prefix => $baseDir) {
+        if (str_starts_with($class, $prefix)) {
+            $rel = str_replace('\\', '/', substr($class, strlen($prefix)));
+            $file = $baseDir . $rel . '.php';
+            if (is_file($file)) {
+                require $file;
+            }
+            return;
+        }
+    }
+});
+
+require ERP_ROOT . '/app/Support/Helpers.php';
+
+use App\Core\Application;
+use App\Core\Database;
+use App\Services\ReminderService;
+use Database\Seeds\DatabaseSeeder;
+
+Application::boot();
+
+$cmd = $argv[1] ?? 'list';
+
+switch ($cmd) {
+    case 'migrate':
+        $driver = Database::driver();
+        if ($driver === 'oci') {
+            echo "Oracle primary schema ready at database/oracle/install_oracle.sql\n";
+            echo "Run: sqlplus user/pass@//host:1521/FREEPDB1 @database/oracle/install_oracle.sql\n";
+            exit(0);
+        }
+        $sqlFile = ERP_ROOT . '/database/migrations/sqlite_schema.sql';
+        $sql = file_get_contents($sqlFile);
+        Database::connection()->exec($sql);
+        echo "[OK] Database schema migrated successfully ({$driver}).\n";
+        break;
+
+    case 'db:seed':
+        DatabaseSeeder::run();
+        echo "[OK] Database seeded with demo companies, roles, permissions, CoA, GST & balanced transactions.\n";
+        break;
+
+    case 'migrate:fresh':
+        $dbPath = ERP_ROOT . '/' . (string) config('database.connections.sqlite.database', 'storage/database/erp.sqlite');
+        Database::reset(null);
+        if (is_file($dbPath)) {
+            @unlink($dbPath);
+        }
+        @unlink($dbPath . '-wal');
+        @unlink($dbPath . '-shm');
+        Database::connection()->exec((string) file_get_contents(ERP_ROOT . '/database/migrations/sqlite_schema.sql'));
+        DatabaseSeeder::run();
+        echo "[OK] Fresh database created and seeded.\n";
+        break;
+
+    case 'reminders:send':
+        $res = ReminderService::run();
+        echo "[OK] Payment reminders checked: {$res['checked']}, sent: {$res['sent']}, skipped: {$res['skipped']}.\n";
+        break;
+
+    case 'deploy:check':
+        $issues = \App\Core\Application::productionIssues();
+        if ($issues) {
+            echo "[BLOCKED] Production deployment readiness checks failed:\n";
+            foreach ($issues as $issue) {
+                echo "  - {$issue}\n";
+            }
+            exit(1);
+        }
+        echo "[READY] Production configuration passed deployment checks.\n";
+        break;
+
+    case 'backup':
+        $src = ERP_ROOT . '/' . (string) config('database.connections.sqlite.database', 'storage/database/erp.sqlite');
+        $dir = ERP_ROOT . '/storage/backups';
+        if (!is_dir($dir)) mkdir($dir, 0775, true);
+        $dest = $dir . '/backup_' . date('Ymd_His') . '.sqlite';
+        if (is_file($src) && copy($src, $dest)) {
+            echo "[OK] Backup saved to {$dest}\n";
+        } else {
+            echo "[INFO] For Oracle backup use expdp / RMAN (see docs/BACKUP_RESTORE.md).\n";
+        }
+        break;
+
+    case 'serve':
+        $addr = $argv[2] ?? '127.0.0.1:8000';
+        echo "LedgerCore ERP starting at http://{$addr}\n";
+        passthru('php -S ' . escapeshellarg($addr) . ' -t public');
+        break;
+
+    case 'test':
+        passthru('php tests/run_tests.php', $code);
+        exit($code);
+
+    default:
+        echo "LedgerCore ERP Artisan CLI\n";
+        echo "Commands:\n";
+        echo "  php artisan migrate         Run database schema migration\n";
+        echo "  php artisan db:seed         Seed companies, RBAC, CoA, GST & balanced demo ledger\n";
+        echo "  php artisan migrate:fresh   Rebuild local SQLite DB from scratch & seed\n";
+        echo "  php artisan reminders:send  Run scheduled payment reminder engine\n";
+        echo "  php artisan backup          Create database backup snapshot\n";
+    echo "  php artisan deploy:check    Validate production deployment configuration\n";
+        echo "  php artisan test            Execute automated ERP test suite\n";
+        echo "  php artisan serve           Start local dev server (127.0.0.1:8000)\n";
+        break;
+}

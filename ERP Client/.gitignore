@@ -1,0 +1,22 @@
+# Local environment and secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime state
+storage/database/*.sqlite
+storage/database/*.sqlite-wal
+storage/database/*.sqlite-shm
+storage/logs/*
+storage/sessions/*
+storage/cache/*
+storage/backups/*
+storage/uploads/*
+
+# Temporary deployment tools
+cloudflared.exe
+ngrok.exe
+
+# OS and editor files
+.DS_Store
+Thumbs.db

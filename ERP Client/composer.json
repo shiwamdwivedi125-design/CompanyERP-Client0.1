@@ -1,0 +1,38 @@
+{
+    "name": "ledgercore/accounting-erp",
+    "description": "Custom ERP for Accounting Management — PHP 8.3+ Double-Entry Accounting with Oracle Primary Data Layer",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "ext-bcmath": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo": "*"
+    },
+    "suggest": {
+        "ext-oci8": "Required for primary Oracle Database connectivity (OCI8 / PDO_OCI)",
+        "yajra/laravel-oci8": "Laravel Oracle Database driver for production Laravel deployments",
+        "barryvdh/laravel-dompdf": "Optional HTML-to-PDF renderer (built-in pure-PHP PdfService is already active)",
+        "ext-pdo_sqlite": "Optional local development database",
+        "ext-pdo_mysql": "Optional MySQL alternative database"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Seeds\\": "database/seeds/"
+        },
+        "files": [
+            "app/Support/Helpers.php"
+        ]
+    },
+    "scripts": {
+        "start": "php -S 127.0.0.1:8000 -t public",
+        "migrate": "php artisan migrate",
+        "seed": "php artisan db:seed",
+        "test": "php tests/run_tests.php",
+        "reminders": "php artisan reminders:send"
+    },
+    "minimum-stability": "stable"
+}
