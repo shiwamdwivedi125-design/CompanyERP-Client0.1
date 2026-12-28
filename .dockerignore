@@ -1,0 +1,12 @@
+ERP Client/.env
+ERP Client/.env.local
+ERP Client/.git
+ERP Client/storage/database/*.sqlite*
+ERP Client/storage/logs/*
+ERP Client/storage/sessions/*
+ERP Client/storage/cache/*
+ERP Client/storage/uploads/*
+ERP Client/storage/backups/*
+ERP Client/cloudflared.exe
+**/.gitignore
+**/.DS_Store

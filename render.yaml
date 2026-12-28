@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ledgercore-erp
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: APP_ENV
+        value: local
+      - key: APP_DEBUG
+        value: false
+      - key: DEMO_MODE
+        value: true
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: storage/database/erp.sqlite
+      - key: MAIL_MAILER
+        value: log
+      - key: SESSION_LIFETIME
+        value: 120
+      - key: UPLOAD_MAX_MB
+        value: 10
