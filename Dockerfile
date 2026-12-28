@@ -12,7 +12,7 @@ COPY ERP\ Client/ /var/www/html/
 
 RUN mkdir -p /var/www/html/storage/database /var/www/html/storage/logs /var/www/html/storage/sessions /var/www/html/storage/cache /var/www/html/storage/uploads /var/www/html/storage/backups \
     && chown -R www-data:www-data /var/www/html/storage \
-    && sed -ri 's/^Listen 80$/Listen 10000/' /etc/apache2/ports.conf \
+    && sed -ri 's#^Listen 80$#Listen 10000#' /etc/apache2/ports.conf \
     && sed -ri 's#<VirtualHost \*:80>#<VirtualHost *:10000>#' /etc/apache2/sites-enabled/000-default.conf \
     && sed -ri 's#DocumentRoot /var/www/html#DocumentRoot /var/www/html/public#' /etc/apache2/sites-enabled/000-default.conf
 

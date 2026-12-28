@@ -5,6 +5,10 @@ cd /var/www/html
 mkdir -p storage/database storage/logs storage/sessions storage/cache storage/uploads storage/backups
 chown -R www-data:www-data storage
 
+PORT_VALUE="${PORT:-10000}"
+sed -ri "s#^Listen .*#Listen ${PORT_VALUE}#" /etc/apache2/ports.conf
+sed -ri "s#<VirtualHost \*:[0-9]+>#<VirtualHost *:${PORT_VALUE}>#" /etc/apache2/sites-enabled/000-default.conf
+
 APP_KEY_VALUE="${APP_KEY:-base64:$(openssl rand -base64 32)}"
 APP_URL_VALUE="${APP_URL:-${RENDER_EXTERNAL_URL:-http://localhost:10000}}"
 
