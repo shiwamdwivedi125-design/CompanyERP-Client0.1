@@ -8,7 +8,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
-COPY ERP\ Client/ /var/www/html/
+COPY ["ERP Client/", "/var/www/html/"]
 
 RUN mkdir -p /var/www/html/storage/database /var/www/html/storage/logs /var/www/html/storage/sessions /var/www/html/storage/cache /var/www/html/storage/uploads /var/www/html/storage/backups \
     && chown -R www-data:www-data /var/www/html/storage \

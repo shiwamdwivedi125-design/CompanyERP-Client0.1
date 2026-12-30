@@ -11,6 +11,8 @@ services:
     envVars:
       - key: APP_ENV
         value: local
+      - key: APP_KEY
+        generateValue: true
       - key: APP_DEBUG
         value: false
       - key: DEMO_MODE

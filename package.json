@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "bash start-render.sh",
+    "start": "node -e \"console.error('This PHP application requires the Docker runtime on Render. Set Runtime to Docker and deploy ./Dockerfile.'); process.exit(1)\"",
     "test": "php \"ERP Client/tests/run_tests.php\""
   },
   "keywords": [],
