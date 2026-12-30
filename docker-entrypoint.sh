@@ -27,10 +27,13 @@ UPLOAD_MAX_MB=${UPLOAD_MAX_MB:-10}
 DEMO_MODE=${DEMO_MODE:-true}
 EOF
 
-chmod 600 .env
+chown www-data:www-data .env
+chmod 640 .env
 
 if [ ! -f storage/database/erp.sqlite ]; then
   php artisan migrate:fresh
 fi
+
+chown -R www-data:www-data storage
 
 exec apache2-foreground
